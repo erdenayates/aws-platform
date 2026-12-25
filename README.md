@@ -101,3 +101,17 @@ bill by the hour, so run `terraform apply` with the default again when done.
 
 Questions: When is one NAT gateway acceptable? How do security groups differ
 from network ACLs? Why can't two VPCs with overlapping CIDRs be peered?
+
+## Project 3: CI/CD
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `plan.yml` | Pull request | Format, validate, test, TFLint, Checkov, then plan `network/` with the read-only role |
+| `apply.yml` | Merge to `main` | Waits for approval on `production`, then plans and applies `network/` |
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| OIDC, no stored keys | Credentials are short-lived | Trust policy must be exact |
+| Actions pinned to commit SHAs | A moved tag cannot change what runs | Updates are manual |
+| `bootstrap/` applied by hand | The pipeline cannot change its own access | Easy to forget |
+| Apply re-plans after approval | The apply role is only usable inside `production` | The approver sees the pull request plan, not the final one |
