@@ -75,3 +75,29 @@ on your GitHub plan.
 3. Why is a `sub` condition with a wildcard dangerous?
 4. What does `prevent_destroy` not protect against?
 5. How would you split state across environments and accounts?
+
+## Project 2: Network
+
+`modules/vpc` is a two-or-more zone VPC with public and private subnets and a
+free S3 gateway endpoint. `network/` deploys it with its own state file.
+
+```bash
+(cd modules/vpc && terraform init && terraform test)
+cd network
+terraform init
+terraform plan -out=network.tfplan
+terraform apply network.tfplan
+```
+
+NAT gateways are off by default. Turn one on with `-var nat_mode=single`; they
+bill by the hour, so run `terraform apply` with the default again when done.
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| Separate state from bootstrap | Smaller blast radius | Other stacks read values across states |
+| `nat_mode` defaults to `none` | No hourly cost | Private subnets have no internet access |
+| Subnets keyed by zone | Adding a zone does not replace others | The zone list is append-only |
+| Empty default security group | Forces explicit rules | Every workload needs its own group |
+
+Questions: When is one NAT gateway acceptable? How do security groups differ
+from network ACLs? Why can't two VPCs with overlapping CIDRs be peered?

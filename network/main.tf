@@ -1,0 +1,16 @@
+data "aws_availability_zones" "available" {
+  state = "available"
+
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+}
+
+module "vpc" {
+  source = "../modules/vpc"
+
+  name               = "aws-platform"
+  availability_zones = slice(sort(data.aws_availability_zones.available.names), 0, 2)
+  nat_mode           = var.nat_mode
+}
