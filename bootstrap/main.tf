@@ -2,6 +2,10 @@ data "aws_caller_identity" "current" {}
 
 # Bucket names are global, so the account ID and region keep this one unique.
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_18:Access logging needs a second bucket; not worth it for one operator
+  #checkov:skip=CKV_AWS_144:Versioning covers recovery; cross-region replication adds cost
+  #checkov:skip=CKV_AWS_145:SSE-S3 is deliberate, see the README decisions
+  #checkov:skip=CKV2_AWS_62:Nothing consumes state bucket events
   bucket = "tfstate-${data.aws_caller_identity.current.account_id}-${var.region}"
 
   lifecycle {
