@@ -10,6 +10,11 @@ mock_provider "aws" {
 run "state_bucket_is_protected" {
   command = plan
 
+  # Ignore any local terraform.tfvars.
+  variables {
+    github_subject_prefix = null
+  }
+
   assert {
     condition     = aws_s3_bucket.state.bucket == "tfstate-111122223333-eu-north-1"
     error_message = "Unexpected bucket name."

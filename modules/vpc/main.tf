@@ -12,6 +12,7 @@ locals {
 }
 
 resource "aws_vpc" "this" {
+  #checkov:skip=CKV2_AWS_11:Flow logs cost money; to be added with project 6
   cidr_block           = var.cidr_block
   enable_dns_support   = true
   enable_dns_hostnames = true
