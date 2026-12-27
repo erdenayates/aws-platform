@@ -138,3 +138,29 @@ terragrunt run --all --working-dir live/dev -- apply   # one environment
 Questions: Why split state per unit? What happens if `network` changes an
 output that `security-groups` reads? How would you promote one module version
 from dev to prod?
+
+## Project 5: Application platform (dev only)
+
+Internet → load balancer → ECS Fargate tasks in private subnets → PostgreSQL.
+
+```bash
+scripts/session.sh up     # creates NAT, database and application
+scripts/session.sh down   # removes everything that bills by the hour
+```
+
+Run `down` after every session. The pipeline tests these modules but never
+deploys them. A merge that applies `dev` during a session removes the NAT
+gateway, so do not merge while the app is up.
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| ECS native blue/green | Instant rollback, no CodeDeploy | Double tasks while deploying |
+| RDS-managed password | Never stored in code or state | Rotation needs tasks to restart |
+| One NAT gateway | Private tasks can pull images cheaply | Single point of failure |
+| HTTP only | No domain yet | Not acceptable for real traffic |
+
+The container is a placeholder web server: it receives the database settings but
+does not connect to the database.
+
+Questions: What happens to in-flight requests during a deployment? How does the
+task get the password? Why does Terraform ignore `desired_count`?

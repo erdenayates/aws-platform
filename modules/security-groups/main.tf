@@ -1,4 +1,4 @@
-# Internet -> load balancer on 443 -> application on app_port. Nothing else in.
+# Internet -> load balancer -> application -> database. Nothing else in.
 resource "aws_security_group" "alb" {
   #checkov:skip=CKV2_AWS_5:Attached to the load balancer in project 5
   name        = "${var.name}-alb"
@@ -19,11 +19,11 @@ resource "aws_security_group" "app" {
 
 resource "aws_vpc_security_group_ingress_rule" "alb_https" {
   security_group_id = aws_security_group.alb.id
-  description       = "HTTPS from the internet"
+  description       = "Web traffic from the internet"
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "tcp"
-  from_port         = 443
-  to_port           = 443
+  from_port         = var.alb_port
+  to_port           = var.alb_port
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
@@ -51,4 +51,31 @@ resource "aws_vpc_security_group_egress_rule" "app_https" {
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
+}
+
+resource "aws_security_group" "db" {
+  #checkov:skip=CKV2_AWS_5:Attached by the database module
+  name        = "${var.name}-db"
+  description = "Database"
+  vpc_id      = var.vpc_id
+
+  tags = { Name = "${var.name}-db" }
+}
+
+resource "aws_vpc_security_group_egress_rule" "app_to_db" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "To the database"
+  referenced_security_group_id = aws_security_group.db.id
+  ip_protocol                  = "tcp"
+  from_port                    = var.db_port
+  to_port                      = var.db_port
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "Only from the application"
+  referenced_security_group_id = aws_security_group.app.id
+  ip_protocol                  = "tcp"
+  from_port                    = var.db_port
+  to_port                      = var.db_port
 }

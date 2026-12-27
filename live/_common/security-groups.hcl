@@ -15,6 +15,7 @@ dependency "network" {
 }
 
 inputs = {
-  name   = "aws-platform-${local.env.environment}"
-  vpc_id = dependency.network.outputs.vpc_id
+  name     = "aws-platform-${local.env.environment}"
+  vpc_id   = dependency.network.outputs.vpc_id
+  alb_port = try(local.env.alb_port, 443)
 }
