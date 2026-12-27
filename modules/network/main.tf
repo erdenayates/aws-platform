@@ -9,9 +9,10 @@ data "aws_availability_zones" "available" {
 }
 
 module "vpc" {
-  source = "../modules/vpc"
+  source = "../vpc"
 
-  name               = "aws-platform"
+  name               = var.name
+  cidr_block         = var.cidr_block
   availability_zones = slice(sort(data.aws_availability_zones.available.names), 0, 2)
   nat_mode           = var.nat_mode
 }
