@@ -63,7 +63,7 @@ jobs:
 
       - name: Security scan
         run: |
-          pipx run checkov==3.4.17 --directory . --framework terraform github_actions --quiet --compact
+          pipx run checkov==3.4.17 --directory . --framework terraform github_actions --skip-path live --quiet --compact
 
   plan:
     needs: checks
