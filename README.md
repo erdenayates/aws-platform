@@ -79,18 +79,14 @@ on your GitHub plan.
 ## Project 2: Network
 
 `modules/vpc` is a two-or-more zone VPC with public and private subnets and a
-free S3 gateway endpoint. `network/` deploys it with its own state file.
+free S3 gateway endpoint. It is deployed through Terragrunt (project 4).
 
 ```bash
 (cd modules/vpc && terraform init && terraform test)
-cd network
-terraform init
-terraform plan -out=network.tfplan
-terraform apply network.tfplan
 ```
 
-NAT gateways are off by default. Turn one on with `-var nat_mode=single`; they
-bill by the hour, so run `terraform apply` with the default again when done.
+NAT gateways are off by default. Set `nat_mode` in an environment's `env.hcl`; they
+bill by the hour, so set it back to `none` when done.
 
 | Decision | Why | Trade-off |
 |---|---|---|
@@ -106,12 +102,39 @@ from network ACLs? Why can't two VPCs with overlapping CIDRs be peered?
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `plan.yml` | Pull request | Format, validate, test, TFLint, Checkov, then plan `network/` with the read-only role |
-| `apply.yml` | Merge to `main` | Waits for approval on `production`, then plans and applies `network/` |
+| `plan.yml` | Pull request | Format, validate, test, TFLint, Checkov, then plan every environment with the read-only role |
+| `apply.yml` | Merge to `main` | Applies dev, staging and prod in turn, each after approval |
 
 | Decision | Why | Trade-off |
 |---|---|---|
 | OIDC, no stored keys | Credentials are short-lived | Trust policy must be exact |
 | Actions pinned to commit SHAs | A moved tag cannot change what runs | Updates are manual |
 | `bootstrap/` applied by hand | The pipeline cannot change its own access | Easy to forget |
-| Apply re-plans after approval | The apply role is only usable inside `production` | The approver sees the pull request plan, not the final one |
+| Apply runs without a saved plan | The apply role is only usable inside `production` | The approver sees the pull request plan, not the final one |
+
+## Project 4: Environments with Terragrunt
+
+```
+live/root.hcl            state and provider settings for every unit
+live/_common/            one definition per unit type
+live/<env>/env.hcl       what differs between environments
+live/<env>/<unit>/       network, security-groups
+modules/                 plain Terraform
+```
+
+```bash
+terragrunt run --all --working-dir live -- plan        # everything
+terragrunt run --all --working-dir live/dev -- apply   # one environment
+```
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| One state per environment and unit | Small blast radius | Dependencies cross state files |
+| `_common/` definitions | A unit is written once | One edit affects every environment |
+| Mock outputs for plan only | Plans work before anything exists | Those plans are not exact |
+| One AWS account | Simple and free | Environments are not isolated by account |
+| All jobs use `production` | The apply role trusts only that environment | dev also needs approval |
+
+Questions: Why split state per unit? What happens if `network` changes an
+output that `security-groups` reads? How would you promote one module version
+from dev to prod?

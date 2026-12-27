@@ -1,0 +1,38 @@
+name: apply-env
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Directory under live/
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    environment: production # each call waits for its own approval
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::555751474470:role/github-actions-apply
+          aws-region: eu-north-1
+
+      - uses: ./.github/actions/setup
+
+      - name: Apply ${{ inputs.environment }}
+        env:
+          TARGET: ${{ inputs.environment }}
+        run: |
+          terragrunt run --all --non-interactive --no-color --working-dir "live/$TARGET" \
+            -- apply -input=false -lock-timeout=5m
