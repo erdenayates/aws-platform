@@ -4,11 +4,15 @@ locals {
 
   github_roles = local.github_enabled ? {
     plan = {
-      subject    = "${var.github_subject_prefix}:pull_request"
+      # Pull request plans, and the scheduled drift check on main.
+      subjects = [
+        "${var.github_subject_prefix}:pull_request",
+        "${var.github_subject_prefix}:ref:refs/heads/main",
+      ]
       policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
     }
     apply = {
-      subject = "${var.github_subject_prefix}:environment:${var.github_environment}"
+      subjects = ["${var.github_subject_prefix}:environment:${var.github_environment}"]
       # No IAM write access. Widen deliberately when a project needs it.
       policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
     }
@@ -36,7 +40,7 @@ resource "aws_iam_role" "github" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = each.value.subject
+          "token.actions.githubusercontent.com:sub" = each.value.subjects
         }
       }
     }]
