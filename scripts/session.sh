@@ -11,7 +11,7 @@ case "${1:-}" in
     ;;
   down)
     # Destroy only what bills by the hour, then remove the NAT gateway.
-    for unit in app database; do
+    for unit in monitoring app database; do
       DEPLOY_APP=true terragrunt run --working-dir "$live/$unit" -- destroy
     done
     DEPLOY_APP=false terragrunt run --working-dir "$live/network" -- apply

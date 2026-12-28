@@ -194,5 +194,8 @@ exercise, set `image` in the `inputs` of `live/dev/app/terragrunt.hcl`.
 - `.github/workflows/drift.yml`: daily plan; opens an issue if code and AWS differ.
 - `scripts/drill.sh` and `docs/runbooks/`: practise diagnosing failures.
 
+During a session, run `export ALERT_EMAIL=you@example.com` before
+`scripts/session.sh up`, then confirm the subscription email from AWS.
+
 Questions: Why alert on burn rate instead of CPU? What do you do first during an
 incident? Is every drift a problem?
