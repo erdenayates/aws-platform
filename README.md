@@ -164,3 +164,24 @@ does not connect to the database.
 
 Questions: What happens to in-flight requests during a deployment? How does the
 task get the password? Why does Terraform ignore `desired_count`?
+
+## Module versions
+
+Each environment pins a git tag per module in `live/<env>/env.hcl`.
+
+1. Merge the module change. Nothing deploys differently yet.
+2. Tag the merge commit, for example `network-v1.1.0`, and push the tag.
+3. Bump `dev` in a pull request, apply and check it.
+4. Bump `staging`, then `prod`, in later pull requests.
+
+Patch for fixes, minor for new optional inputs, major when callers must change
+or resources are replaced. Never move a pushed tag.
+
+To try an unreleased module in `dev`, point one unit at the working copy:
+
+```bash
+terragrunt run --working-dir live/dev/network --source "$PWD//modules/network" -- plan
+```
+
+Editing `modules/` no longer affects a deployment on its own. For the blue/green
+exercise, set `image` in the `inputs` of `live/dev/app/terragrunt.hcl`.

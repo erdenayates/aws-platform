@@ -9,8 +9,12 @@ exclude {
   no_run  = true
 }
 
+locals {
+  env = read_terragrunt_config(find_in_parent_folders("env.hcl")).locals
+}
+
 terraform {
-  source = "${get_repo_root()}//modules/app"
+  source = "git::https://github.com/erdenayates/aws-platform.git//modules/app?ref=app-${local.env.versions["app"]}"
 }
 
 dependency "network" {

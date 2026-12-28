@@ -3,7 +3,7 @@ locals {
 }
 
 terraform {
-  source = "${get_repo_root()}//modules/network"
+  source = "git::https://github.com/erdenayates/aws-platform.git//modules/network?ref=network-${local.env.versions["network"]}"
 }
 
 inputs = {
