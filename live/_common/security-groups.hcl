@@ -3,7 +3,7 @@ locals {
 }
 
 terraform {
-  source = "${get_repo_root()}//modules/security-groups"
+  source = "git::https://github.com/erdenayates/aws-platform.git//modules/security-groups?ref=security-groups-${local.env.versions["security-groups"]}"
 }
 
 dependency "network" {
