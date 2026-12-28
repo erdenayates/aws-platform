@@ -6,11 +6,14 @@ locals {
   # No domain or certificate yet, so the demo serves plain HTTP.
   alb_port = 80
 
+  flow_logs = true
+
   # Module release used by each unit. Bump dev first, then staging, then prod.
   versions = {
-    network         = "v1.0.0"
+    network         = "v1.1.0"
     security-groups = "v1.0.0"
     database        = "v1.0.0"
-    app             = "v1.0.0"
+    app             = "v1.1.0"
+    monitoring      = "v1.0.0"
   }
 }

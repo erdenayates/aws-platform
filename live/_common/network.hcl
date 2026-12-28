@@ -10,4 +10,5 @@ inputs = {
   name       = "aws-platform-${local.env.environment}"
   cidr_block = local.env.cidr_block
   nat_mode   = local.env.nat_mode
+  flow_logs  = try(local.env.flow_logs, false)
 }
