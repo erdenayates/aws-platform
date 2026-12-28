@@ -13,3 +13,9 @@ variable "nat_mode" {
   type        = string
   default     = "none"
 }
+
+variable "flow_logs" {
+  description = "Record VPC traffic to an S3 bucket. Adds log delivery and storage charges."
+  type        = bool
+  default     = false
+}

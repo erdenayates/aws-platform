@@ -185,3 +185,14 @@ terragrunt run --working-dir live/dev/network --source "$PWD//modules/network" -
 
 Editing `modules/` no longer affects a deployment on its own. For the blue/green
 exercise, set `image` in the `inputs` of `live/dev/app/terragrunt.hcl`.
+
+## Project 6: Operations
+
+- `modules/monitoring`: email alerts, cause alarms, SLO burn-rate alerts and a
+  dashboard. The SLO is 99.5% of requests without a 5xx.
+- `network` `flow_logs`: optional VPC flow logs to S3.
+- `.github/workflows/drift.yml`: daily plan; opens an issue if code and AWS differ.
+- `scripts/drill.sh` and `docs/runbooks/`: practise diagnosing failures.
+
+Questions: Why alert on burn rate instead of CPU? What do you do first during an
+incident? Is every drift a problem?
